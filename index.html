@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giftaway Source of Truth</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --ink: #2f3033;
+      --muted: #676d73;
+      --paper: #fafafa;
+      --paper-2: #ffffff;
+      --line: #d3d4d5;
+      --red: #ff5a5f;
+      --red-2: #ff5a5f;
+      --navy: #2f3033;
+      --sand: #f3f8fb;
+      --gold: #febe14;
+      --blue: #009fd9;
+      --blue-2: #5b9bd5;
+      --blue-soft: #e8f6fc;
+      --green: #2db783;
+      --green-soft: #ebf8f3;
+      --shadow: 0 24px 60px rgba(36, 42, 52, 0.08);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Montserrat", "Helvetica Neue", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(0, 159, 217, 0.09), transparent 30%),
+        radial-gradient(circle at top right, rgba(254, 190, 20, 0.08), transparent 22%),
+        linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+    }
+
+    a { color: var(--navy); text-decoration-thickness: 2px; text-underline-offset: 2px; }
+    a:hover { color: var(--blue); }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .hero {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(0,159,217,0.16), transparent 28%),
+        linear-gradient(135deg, #ffffff, #f7fbfd);
+      color: var(--ink);
+      border-radius: 32px;
+      padding: 44px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(230, 221, 212, 0.95);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .brand-side {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .brand-wordmark {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-appicon {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      background: transparent;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -20px;
+      top: -20px;
+      width: 220px;
+      height: 220px;
+      border-radius: 36px;
+      background:
+        linear-gradient(135deg, rgba(0,159,217,0.08), rgba(91,155,213,0.03)),
+        repeating-linear-gradient(135deg, rgba(0,159,217,0.09) 0 8px, transparent 8px 18px);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--sand);
+      border: 1px solid #cfeefa;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    h1, h2, h3 {
+      font-family: "Montserrat", "Helvetica Neue", sans-serif;
+      line-height: 1.02;
+      margin: 0;
+    }
+
+    h1 { font-size: clamp(40px, 6vw, 64px); max-width: 780px; }
+    h2 { font-size: 34px; margin-bottom: 14px; }
+    h3 { font-size: 22px; margin-bottom: 10px; }
+
+    .hero p {
+      max-width: 760px;
+      margin: 18px 0 0;
+      font-size: 20px;
+      line-height: 1.5;
+      color: #4d5562;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .hero-stat {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid #efe2d7;
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 30px;
+      font-family: "Montserrat", "Helvetica Neue", sans-serif;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+
+    .section {
+      margin-top: 34px;
+      background: rgba(255,255,255,0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(215,208,197,0.7);
+      border-radius: 28px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .lede {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.6;
+      max-width: 850px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .card {
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      position: relative;
+      min-height: 220px;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      border-radius: 24px 0 0 24px;
+      background: linear-gradient(180deg, var(--red), var(--red-2));
+    }
+
+    .path-card {
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .path-card:hover,
+    .path-card.active-path {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 30px rgba(31, 36, 48, 0.08);
+      border-color: #bfe7f5;
+    }
+
+    .path-card.oneoff-path:hover,
+    .path-card.oneoff-path.active-path {
+      border-color: #cdeee2;
+    }
+
+    .card p, .callout p, .timeline-card p, li {
+      line-height: 1.58;
+      color: #26313b;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      margin-bottom: 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .callout {
+      border-radius: var(--radius);
+      padding: 24px;
+      background: linear-gradient(180deg, #f7fcff, #eef8fd);
+      border: 1px solid #d7edf8;
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--blue);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .guide-section {
+      scroll-margin-top: 22px;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .guide-section.active-guide {
+      border-color: #bfe7f5;
+      box-shadow: 0 0 0 4px rgba(0, 159, 217, 0.08), var(--shadow);
+    }
+
+    #oneoff-guide.active-guide {
+      border-color: #cdeee2;
+      box-shadow: 0 0 0 4px rgba(45, 183, 131, 0.08), var(--shadow);
+    }
+
+    .timeline-card {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 18px;
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: white;
+    }
+
+    .step {
+      min-width: 92px;
+      padding: 0 14px;
+      height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #eef9fe, #dff2fb);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Montserrat", "Helvetica Neue", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blue);
+      font-weight: 800;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    ul { padding-left: 18px; margin: 10px 0 0; }
+    li + li { margin-top: 8px; }
+
+    .resource-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      overflow: hidden;
+      border-radius: 18px;
+      border-style: hidden;
+      box-shadow: 0 0 0 1px var(--line);
+    }
+
+    .resource-table th,
+    .resource-table td {
+      text-align: left;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      vertical-align: top;
+      background: white;
+    }
+
+    .resource-table th {
+      background: #f1ece2;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .freq-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      box-shadow: 0 0 0 1px var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      border-style: hidden;
+    }
+
+    .freq-table th,
+    .freq-table td {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      vertical-align: top;
+      background: white;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    .freq-table th {
+      background: #f6fbfd;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag.admin { background: #efe8ff; color: #6b46c1; }
+    .tag.supervisor { background: #e9f2ff; color: #2b6cb0; }
+    .tag.access { background: #e8f8ef; color: #197a49; }
+    .tag.pending { background: #fff1ef; color: #c2412d; }
+
+    .function-name {
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: #f6f2ea;
+      border: 1px dashed #d6cab6;
+      color: #4a5764;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .action-panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+
+    .action-panel h3 {
+      margin-bottom: 12px;
+    }
+
+    .mini-tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .checklist {
+      list-style: none;
+      padding-left: 0;
+      margin-top: 14px;
+    }
+
+    .checklist li {
+      position: relative;
+      padding-left: 28px;
+      margin-top: 10px;
+    }
+
+    .checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--blue);
+      font-weight: 800;
+    }
+
+    .jump-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .jump-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: white;
+      border: 1px solid #efe2d7;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .jump-links a:hover {
+      border-color: #bfe7f5;
+      color: var(--blue);
+      transform: translateY(-1px);
+    }
+
+    .step-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 18px;
+      border-radius: 20px;
+      background: #fffdfb;
+      border: 1px solid var(--line);
+    }
+
+    .step-badge {
+      min-width: 82px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blue);
+      background: linear-gradient(180deg, #eef9fe, #dff2fb);
+    }
+
+    #oneoff-guide .pill,
+    .path-card.oneoff-path .pill,
+    .action-panel.oneoff-panel .mini-tag {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    #oneoff-guide .callout {
+      background: linear-gradient(180deg, #f5fcf8, #ebf8f3);
+      border-color: #cdeee2;
+    }
+
+    #oneoff-guide .callout strong {
+      color: var(--green);
+    }
+
+    #oneoff-guide .step-badge,
+    #oneoff-guide .step {
+      color: var(--green);
+      background: linear-gradient(180deg, #f5fcf8, #e2f5ec);
+    }
+
+    .step-item h4 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--navy);
+    }
+
+    .step-item p {
+      margin: 0;
+      color: #374151;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 860px) {
+      .hero, .section { padding: 24px; }
+      .hero-grid, .card-grid, .path-grid, .two-col, .timeline-card, .action-grid {
+        grid-template-columns: 1fr;
+      }
+      .brand-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .brand-lockup,
+      .brand-side {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .brand-lockup {
+        gap: 10px;
+      }
+      .brand-wordmark {
+        height: 34px;
+      }
+      .brand-appicon {
+        height: 34px;
+        width: auto;
+      }
+      .timeline-card { gap: 12px; }
+      .step { min-width: 82px; height: 36px; font-size: 10px; }
+      .step-item { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div class="brand-row">
+        <div class="brand-side">
+          <img class="brand-wordmark" src="./assets/Thumbtack_logo_black_RGB.png" alt="Thumbtack logo" />
+        </div>
+        <div class="brand-side">
+          <img class="brand-appicon" src="./assets/logo-hi_res-h.png" alt="Giftaway logo" />
+        </div>
+      </div>
+      <div class="eyebrow">Thumbtack PH • Giftaway Guide</div>
+      <h1>Giftaway Source of Truth</h1>
+      <p>
+        One-off requests still exist and can be processed when necessary. The change is for frequent-use orgs:
+        instead of requesting credits upon need every time, they should move to a quarterly credit model that
+        reduces movement, handoffs, and repeated PO work.
+      </p>
+      <div class="hero-grid">
+        <div class="hero-stat">
+          <strong>2 paths</strong>
+          Frequent-use quarterly model and one-off request model.
+        </div>
+        <div class="hero-stat">
+          <strong>1 rule</strong>
+          Invoice first. PO follows in Omnea.
+        </div>
+        <div class="hero-stat">
+          <strong>1 goal</strong>
+          Clear ownership before money moves.
+        </div>
+      </div>
+      <div class="jump-links">
+        <a href="#quick-start">Quick start</a>
+        <a href="#frequent-guide">Frequent-use flow</a>
+        <a href="#oneoff-guide">One-off flow</a>
+        <a href="#resources">Resources</a>
+      </div>
+    </section>
+
+    <section class="section" id="quick-start">
+      <div class="pill">Start Here</div>
+      <h2>Which path applies to you?</h2>
+      <p class="lede">
+        This page is meant to help someone self-serve. Start by choosing the situation that matches you, then jump directly into the right training steps.
+      </p>
+      <div class="card-grid">
+        <a class="card path-card frequent-path" href="#frequent-guide" data-target="frequent-guide">
+          <div class="pill">Path A</div>
+          <h3>I am a frequent user</h3>
+          <p>Choose this if your team uses Giftaway regularly, expects repeated sends during the quarter, and wants a DIY quarterly credit setup.</p>
+          <ul>
+            <li>Go to the quarterly setup steps.</li>
+            <li>Learn what to do before the quarter starts.</li>
+            <li>Learn how to request, bill, and fulfill.</li>
+          </ul>
+        </a>
+        <a class="card path-card oneoff-path" href="#oneoff-guide" data-target="oneoff-guide">
+          <div class="pill">Path B</div>
+          <h3>I have a one-off request</h3>
+          <p>Choose this if you only need Giftaway for one specific request and do not need a quarterly pool of credits.</p>
+          <ul>
+            <li>Go to the one-off checklist.</li>
+            <li>See what to prepare before emailing Giftaway.</li>
+            <li>See how to complete the request end to end.</li>
+          </ul>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="pill">What Do I Actually Do?</div>
+      <h2>If I’m new, what happens next?</h2>
+      <p class="lede">
+        Use the path below like a starter guide. Once you know which category you fall into, follow the first actions in order.
+      </p>
+      <div class="action-grid">
+        <div class="action-panel frequent-panel">
+          <div class="mini-tag">Frequent-use org</div>
+          <h3>I support a team that uses Giftaway regularly</h3>
+          <p>Your job is to help your function set up a quarter of credits first, then fulfill requests during the quarter from that credit pool.</p>
+          <ul class="checklist">
+            <li>Confirm your team is truly recurring or high-volume, not just a one-time request.</li>
+            <li>Check who the functional leader is and who the approved POC will be.</li>
+            <li>Work with managers to forecast expected quarter usage.</li>
+            <li>Prepare the amount to request and confirm the correct cost center.</li>
+            <li>Email Giftaway to request the quarter credits and copy Accounts Payable.</li>
+            <li>Wait for the invoice number, then create the Omnea request and PO.</li>
+            <li>After credits are loaded, manage orders in the portal only when needed.</li>
+          </ul>
+        </div>
+        <div class="action-panel oneoff-panel">
+          <div class="mini-tag">One-off request</div>
+          <h3>I only need Giftaway for one specific request</h3>
+          <p>Your job is to process only the current need, not to create a quarterly credit pool.</p>
+          <ul class="checklist">
+            <li>Confirm the request is truly one-time or low-frequency.</li>
+            <li>Confirm the budget owner and cost center before anything is sent.</li>
+            <li>Prepare the request details for the exact amount needed.</li>
+            <li>Email Giftaway for that one request and wait for the invoice number.</li>
+            <li>Create the Omnea request and one-time PO using that invoice number.</li>
+            <li>Once credits are available, complete the fulfillment for that request.</li>
+            <li>If this starts happening often, move your team to the frequent-use model instead.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="one-off">
+      <div class="pill">Why This Changed</div>
+      <h2>We are reducing movement, not removing one-offs</h2>
+      <div class="path-grid">
+        <div>
+          <p class="lede">
+            Giftaway became the default option because it is convenient, digital, and scalable. Over time, that caused requests to land in EX by default and created too many repeated handoffs for recurring users.
+          </p>
+          <ul>
+            <li>EX was helping with credits, uploads, POs, and billing even when EX did not own the spend.</li>
+            <li>Ownership was unclear around who approved and who should pay.</li>
+            <li>Frequent-use teams repeated the same request-to-PO motion too often.</li>
+          </ul>
+        </div>
+        <div class="callout">
+          <strong>The actual change</strong>
+          <p>
+            Frequent-use orgs should not keep requesting credits upon need every time. They should shift to a quarterly credit pool so fulfillment can happen during the quarter with fewer handoffs and fewer repeated POs.
+          </p>
+          <p>
+            One-off requests still exist and can still be processed when necessary.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="pill">Shared Guardrails</div>
+      <h2>Rules that apply to all Giftaway usage</h2>
+      <div class="two-col">
+        <div class="card" style="min-height: auto;">
+          <h3>Financial controls</h3>
+          <ul>
+            <li>Invoice first. PO follows.</li>
+            <li>Omnea is the procurement path, not Coupa.</li>
+            <li>The requesting team owns the budget, approvals, and cost center.</li>
+          </ul>
+        </div>
+        <div class="card" style="min-height: auto;">
+          <h3>Operating controls</h3>
+          <ul>
+            <li>Giftaway should not be the convenience default when another recognition method would work.</li>
+            <li>If usage becomes recurring, move to the quarterly model.</li>
+            <li>Credits are charged per cost center and may only be transferred within the same org.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section guide-section" id="frequent-guide">
+      <div class="pill">Frequent-Use Orgs</div>
+      <h2>DIY guide: I am a frequent user</h2>
+      <p class="lede">
+        Use this section if you already identified yourself as a frequent user. Your goal is to set up the quarter once, then fulfill requests during the quarter without restarting the full process every time.
+      </p>
+      <div class="callout">
+        <strong>Known frequent-user groups</strong>
+        <p>
+          We already know which functions are treated as frequent users. If you are in one of the groups below, follow the frequent-user path and work with the listed processor or portal owner.
+        </p>
+      </div>
+      <table class="freq-table">
+        <thead>
+          <tr>
+            <th>Function | Program</th>
+            <th>Functional Leader</th>
+            <th>Processor</th>
+            <th>Thumbtack Email</th>
+            <th>Portal Access</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="function-name">Local Community | EX In Person Connection</span></td>
+            <td>Gab Fabian</td>
+            <td>Gab Fabian, Paoie Valenzuela</td>
+            <td><a href="mailto:gfabian@thumbtack.com">gfabian@thumbtack.com</a><br><a href="mailto:pvalenzuela@thumbtack.com">pvalenzuela@thumbtack.com</a></td>
+            <td><span class="tag admin">Administrator</span><br><span class="tag supervisor">Supervisor</span></td>
+          </tr>
+          <tr>
+            <td><span class="function-name">Wellness, Benefits + ERG + One Off (other one time request)</span></td>
+            <td>Rebecca Graff</td>
+            <td>Trish Lucido</td>
+            <td><a href="mailto:tlucido@thumbtack.com">tlucido@thumbtack.com</a></td>
+            <td><span class="tag admin">Administrator</span></td>
+          </tr>
+          <tr>
+            <td><span class="function-name">Sales</span></td>
+            <td>Remil Canda</td>
+            <td>Remil Canda, Zaida Cortez, Teppy Puno</td>
+            <td><a href="mailto:rc@thumbtack.com">rc@thumbtack.com</a><br><a href="mailto:zpcortez@thumbtack.com">zpcortez@thumbtack.com</a><br><a href="mailto:tpuno@thumbtack.com">tpuno@thumbtack.com</a></td>
+            <td><span class="tag admin">Administrator</span><br><span class="tag supervisor">Supervisor</span><br><span class="tag supervisor">Supervisor</span></td>
+          </tr>
+          <tr>
+            <td><span class="function-name">Service &amp; Success</span></td>
+            <td>Archana Agrawal, Noah Neubert, Aldie Canizares</td>
+            <td>Liz Calalang, Amy Suyat, Farrah Sawal, Kim Queipo, Ram Lester Pidlaoan, Anne Daang</td>
+            <td><a href="mailto:lpcalalang@thumbtack.com">lpcalalang@thumbtack.com</a><br><a href="mailto:asuyat@thumbtack.com">asuyat@thumbtack.com</a><br><a href="mailto:fsawal@thumbtack.com">fsawal@thumbtack.com</a><br><a href="mailto:kqueipo@thumbtack.com">kqueipo@thumbtack.com</a><br><a href="mailto:rpidlaoan@thumbtack.com">rpidlaoan@thumbtack.com</a><br><a href="mailto:adaang@thumbtack.com">adaang@thumbtack.com</a></td>
+            <td><span class="tag supervisor">Supervisor</span><br><span class="tag supervisor">Supervisor</span><br><span class="tag supervisor">Supervisor</span><br><span class="tag supervisor">Supervisor</span><br><span class="tag supervisor">Supervisor</span><br><span class="tag supervisor">Supervisor</span></td>
+          </tr>
+          <tr>
+            <td><span class="function-name">Commercial Ops</span></td>
+            <td>Al Pattaui</td>
+            <td>Al Pattaui, Camille Pili, Bernie Vargas</td>
+            <td><a href="mailto:ppattaui@thumbtack.com">ppattaui@thumbtack.com</a><br><a href="mailto:ctpili@thumbtack.com">ctpili@thumbtack.com</a><br><a href="mailto:bovargas@thumbtack.com">bovargas@thumbtack.com</a></td>
+            <td><span class="tag admin">Administrator</span><br><span class="tag supervisor">Supervisor</span><br><span class="tag supervisor">Supervisor</span></td>
+          </tr>
+          <tr>
+            <td><span class="function-name">Trust and Safety PH</span></td>
+            <td>Jeffrey Ramos</td>
+            <td>Jeffrey Ramos, Armie Ablen, Jillian Bevera, Mikko Guillergan, Nelson Sy</td>
+            <td><a href="mailto:dlramos@thumbtack.com">dlramos@thumbtack.com</a><br><a href="mailto:acablen@thumbtack.com">acablen@thumbtack.com</a><br><a href="mailto:mrbevera@thumbtack.com">mrbevera@thumbtack.com</a><br><a href="mailto:mguillergan@thumbtack.com">mguillergan@thumbtack.com</a><br><a href="mailto:ndsy@thumbtack.com">ndsy@thumbtack.com</a></td>
+            <td><span class="tag admin">Administrator</span><br><span class="tag admin">Administrator</span><br><span class="tag supervisor">Supervisor</span><br><span class="tag supervisor">Supervisor</span><br><span class="tag supervisor">Supervisor</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="two-col">
+        <div class="card" style="min-height:auto;">
+          <h3>Before you start</h3>
+          <ul>
+            <li>You already have portal access, or know who the portal POC will be.</li>
+            <li>Your team expects repeated sends during the quarter.</li>
+            <li>You know the functional leader, budget owner, and cost center.</li>
+          </ul>
+        </div>
+        <div class="card" style="min-height:auto;">
+          <h3>Your outcome</h3>
+          <ul>
+            <li>Credits are loaded upfront for the quarter.</li>
+            <li>The Omnea request and PO are already in place.</li>
+            <li>You can fulfill sends during the quarter without restarting the full process each time.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-card">
+          <div class="step">Forecast</div>
+          <div>
+            <h3>Forecast quarter needs</h3>
+            <p>Each functional leader works with managers to estimate likely demand, confirm the cost center, and reduce repeated credit requests and repeated PO creation.</p>
+            <ul>
+              <li>Ask managers what they expect to send this quarter.</li>
+              <li>Roll those needs into one quarter estimate.</li>
+              <li>Decide who will manage the credits in the portal.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-card">
+          <div class="step">Request</div>
+          <div>
+            <h3>Request credits from Giftaway</h3>
+            <p>Email <a href="mailto:accounts@giftaway.ph">accounts@giftaway.ph</a> and always copy <a href="mailto:ar@giftaway.ph">ar@giftaway.ph</a> and <a href="mailto:tsspaccountspayable@thumbtack.com">tsspaccountspayable@thumbtack.com</a>.</p>
+            <ul>
+              <li>Include the POC who will manage the credits.</li>
+              <li>Include the requested amount, function name, and cost center.</li>
+              <li>Option 1: functional leader requests directly.</li>
+              <li>Option 2: POC requests on the leader’s behalf after prior approval.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-card">
+          <div class="step">Invoice</div>
+          <div>
+            <h3>Receive invoice number and create the Omnea request</h3>
+            <p>Giftaway provides an invoice number. That invoice number is then used in Omnea to route approvals and generate the PO.</p>
+          </div>
+        </div>
+        <div class="timeline-card">
+          <div class="step">Manage</div>
+          <div>
+            <h3>Manage orders during the quarter</h3>
+            <p>Once credits are available, the team can upload bulk orders, distribute credits only when necessary, monitor balances, and manage fulfillment through the portal.</p>
+            <ul>
+              <li>Use <a href="https://thumbtack.giftaway.ph/">the portal</a> to upload and manage actual sends.</li>
+              <li>Only act when there is a real order to fulfill.</li>
+              <li>Track remaining balance and any transfers in your team tracker.</li>
+              <li>Only transfer credits within the same org because charges are tracked per cost center.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="timeline-card">
+          <div class="step">Repeat</div>
+          <div>
+            <h3>Repeat next quarter</h3>
+            <p>Review actual usage against forecast, then refresh the credit request for the next quarter. The goal is less movement during the quarter, not more.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section guide-section" id="oneoff-guide">
+      <div class="pill">One-Off Requests</div>
+      <h2>One-off requests: start here first</h2>
+      <div class="two-col">
+        <div>
+          <p class="lede">
+            This path is not meant to be self-service in the same way as the frequent-user flow. For one-off needs, the default should be non-voucher recognition first.
+          </p>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-badge">Consider</div>
+              <div>
+                <h4>Default to non-voucher recognition</h4>
+                <p>Before using Giftaway, first consider whether a non-voucher recognition option would work for the request.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-badge">Decide</div>
+              <div>
+                <h4>Use Giftaway only if necessary</h4>
+                <p>If a voucher-based option is still the right choice, then move forward with Giftaway as the exception path.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-badge">Connect</div>
+              <div>
+                <h4>Connect with Trish Lucido</h4>
+                <p>If Giftaway is necessary for a one-off request, connect with <a href="mailto:tlucido@thumbtack.com">Trish Lucido</a> to secure the request and confirm next steps.</p>
+              </div>
+            </div>
+          </div>
+          <ul>
+            <li>Default to non-voucher recognition.</li>
+            <li>Only use Giftaway if necessary.</li>
+            <li>If needed, connect with <a href="mailto:tlucido@thumbtack.com">Trish Lucido</a>.</li>
+          </ul>
+          <p><strong>If your team starts making repeated one-off requests:</strong> connect with <a href="mailto:tlucido@thumbtack.com">Trish Lucido</a> and your HRBPs to assess whether the team should request its own portal access and move into the frequent-user model.</p>
+        </div>
+        <div class="callout">
+          <strong>What this means in practice</strong>
+          <p>One-off requests still exist, but they are not the default operating path. The guidance is simple: avoid voucher-based recognition when another option works, and only involve Giftaway when necessary by coordinating with Trish Lucido.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="resources">
+      <div class="pill">FAQ + Resources</div>
+      <h2>Detailed instructions and helpful links</h2>
+      <p class="lede">
+        The older process guide works best as the FAQ and support appendix. It contains the step-by-step portal and CSV instructions that frequent-use orgs may still need after the core policy is understood.
+      </p>
+
+      <table class="resource-table">
+        <thead>
+          <tr>
+            <th>Resource</th>
+            <th>Use it for</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Giftaway Internal Process Guide</td>
+            <td>Step-by-step guide for portal actions, CSV preparation, and detailed execution help</td>
+            <td><a href="https://docs.google.com/document/d/1tt12BHqQC6W2V_AoLTlJ9ytwWJ5IbeI39Fl1ErqDgCs/edit?tab=t.0">Open guide</a></td>
+          </tr>
+          <tr>
+            <td>Giftaway portal</td>
+            <td>Login, balances, bulk orders, and fulfillment</td>
+            <td><a href="https://thumbtack.giftaway.ph/">thumbtack.giftaway.ph</a></td>
+          </tr>
+          <tr>
+            <td>Omnea</td>
+            <td>Procurement requests and PO generation</td>
+            <td><a href="https://app.omnea.co/choose-organisation?callbackUrl=%2F">Open Omnea</a></td>
+          </tr>
+          <tr>
+            <td>Omnea process guide</td>
+            <td>Approvals, procurement workflow, and training</td>
+            <td><a href="https://docs.google.com/document/d/18c_nMbDcof79jc_iCcn9fOoKfNFosBqAT2Qn2GUOCZc/edit?tab=t.0">Open document</a></td>
+          </tr>
+          <tr>
+            <td>PO | Billing Tracker for GiftAway</td>
+            <td>Primary tracker for all Giftaway users to log PO and billing details</td>
+            <td><a href="https://docs.google.com/spreadsheets/d/1A7b67tH9FTTetcl5VwG-rCdHzu5fxWkI3Sq6cLgYlrU/edit?gid=410707677#gid=410707677">Open tracker</a></td>
+          </tr>
+          <tr>
+            <td>Giftaway process kit</td>
+            <td>Starter kit with the materials new users need to get going</td>
+            <td><a href="https://drive.google.com/file/d/1pKMvMocLQfVBEBiiYEKqwXAMVBVlKkFC/view?usp=drive_link">Open file</a></td>
+          </tr>
+          <tr>
+            <td>Merchant codes sheet</td>
+            <td>Merchant and code lookup</td>
+            <td><a href="https://docs.google.com/spreadsheets/d/1PY_3XvZyuSfx3rBbs-iMJmex_aq9ASVsrpaOHplFQY0/edit?gid=834563890#gid=834563890">Open sheet</a></td>
+          </tr>
+          <tr>
+            <td>Recording: How to deliver or bulk order Giftaway credits</td>
+            <td>Walkthrough for delivering credits and processing bulk orders in the portal</td>
+            <td><a href="https://drive.google.com/file/d/17Ki1KU2TlxKBm4ajDP0tV2M3tTJqvbFB/view?usp=sharing">Watch recording</a></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="two-col">
+        <div class="card" style="min-height: auto;">
+          <h3>Who to contact</h3>
+          <ul>
+            <li>Giftaway credits or portal issues: <a href="mailto:accounts@giftaway.ph">accounts@giftaway.ph</a>, <a href="mailto:support@giftaway.ph">support@giftaway.ph</a></li>
+            <li>Billing and Accounts Payable questions: <a href="mailto:tsspaccountspayable@thumbtack.com">tsspaccountspayable@thumbtack.com</a>, <a href="mailto:eagulo@thumbtack.com">eagulo@thumbtack.com</a></li>
+          </ul>
+        </div>
+        <div class="card" style="min-height: auto;">
+          <h3>Policy reminders</h3>
+          <ul>
+            <li>Always copy <a href="mailto:ar@giftaway.ph">ar@giftaway.ph</a> on every Giftaway request email.</li>
+            <li>Credit transfers are allowed only within the same org because charges are tracked per cost center.</li>
+            <li>Decide whether this page replaces the top of the old guide or sits above it as the main landing page.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Recommended publishing setup: this page becomes the main source of truth, the old guide becomes the FAQ appendix, and the deck remains the narrative for leaders and change management.
+      </div>
+    </section>
+  </div>
+  <script>
+    const pathCards = document.querySelectorAll(".path-card");
+    const guideSections = document.querySelectorAll(".guide-section");
+
+    function activateGuide(targetId) {
+      pathCards.forEach((card) => {
+        card.classList.toggle("active-path", card.dataset.target === targetId);
+      });
+      guideSections.forEach((section) => {
+        section.classList.toggle("active-guide", section.id === targetId);
+      });
+    }
+
+    pathCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        activateGuide(card.dataset.target);
+      });
+    });
+
+    if (window.location.hash) {
+      const targetId = window.location.hash.replace("#", "");
+      if (targetId) activateGuide(targetId);
+    } else {
+      activateGuide("frequent-guide");
+    }
+  </script>
+</body>
+</html>
